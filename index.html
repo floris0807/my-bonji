@@ -188,6 +188,76 @@ figcaption .tag{margin-top:6px}
 .endnav{padding-top:var(--s5);border-top:1px solid var(--line)}
 .credits{font-size:11px;line-height:1.7;color:var(--sub);margin:var(--s5) 0 0}
 
+/* ---------- 舞台：手印と仏さまの姿（design.md 5.4） ----------
+   状態は .stage[data-state] の 4 つ：idle → mudra（手印の尊だけ）→ light → shown。
+   各状態の「静止の見た目」を先に書き、動きは上から animation で足す。.still（確認用・言語切り替え後）と
+   動きを減らす設定では animation が消え、静止の見た目だけが残る。
+   light と shown は同じ animation 指定を共有する（状態が移っても動きが途中から始め直されないように）。
+   時間は JS の STAGE_MS と合わせる：コマ 0.5 秒ずつ／光から姿まで 0.8 秒／姿のにじみ 1.2 秒 */
+.stage{position:relative}
+.st-box{position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:var(--s5);padding:var(--s6) var(--s4) var(--s5);background:var(--sumi-deep);border-radius:14px}
+.st-view{position:relative;width:min(70%,240px);aspect-ratio:3/4}
+.st-mudra,.st-seed{position:absolute;inset:0;z-index:1}
+.st-mudra .fr{position:absolute;inset:0;opacity:0}
+.st-mudra .fr:first-child{opacity:1}
+.st-seed{display:grid;place-items:center;padding-top:.3em;font-family:var(--siddham);font-size:min(104px,26vw);line-height:1.3;color:#f4efe5;opacity:.6}
+.st-light{position:absolute;inset:0;z-index:2;pointer-events:none}
+.st-glow{position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle,rgba(244,239,229,.42) 0,rgba(200,176,140,.2) 32%,rgba(200,176,140,0) 66%);opacity:0;transform:translate(-50%,-50%) scale(.2)}
+.st-ring{position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1/1;border:1px solid var(--accent-dark);border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.5)}
+.st-fig{position:absolute;inset:0;z-index:3;visibility:hidden;opacity:0}
+.st-sparks{position:absolute;left:50%;top:50%;width:0;height:0;z-index:4;pointer-events:none}
+.st-sparks i{position:absolute;left:calc(var(--z) / -2);top:calc(var(--z) / -2);width:var(--z);height:var(--z);border-radius:50%;background:#f4efe5;box-shadow:0 0 6px 1px rgba(200,176,140,.55);opacity:0}
+.st-img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 20%;border-radius:6px;background:var(--sumi)}
+/* 全身を見せる画像（image.ratio あり）：窓を画像の比率に合わせ、切らずに全部入れる。高さは最大 360px。
+   写真の地（灰色など）の四角が墨の上に浮かないよう、左右 22% と上下の端を透明へぼかす（像は中央にあるので切れない） */
+.st-view.whole{aspect-ratio:var(--r);width:min(70%,240px,calc(360px * var(--r)))}
+.st-view.whole .st-img{object-fit:contain;background:none;border-radius:0}
+.st-fig .st-img.soft{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22%,#000 78%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 98%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 22%,#000 78%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 98%,transparent 100%);mask-composite:intersect}
+/* 素材待ちの枠（墨の上の版）。和紙の .frame と同じ作り：内側 8px の細線、薄い一字、下に小さな文字 */
+.st-pend{position:absolute;inset:0;display:grid;place-items:center;background:var(--sumi);border-radius:6px}
+.st-pend::before{content:"";position:absolute;inset:8px;border:1px solid rgba(167,159,147,.32);border-radius:3px;pointer-events:none}
+.st-pend .mark{font-family:var(--serif-ja);font-size:40px;line-height:1;color:rgba(200,176,140,.4)}
+.st-pend .lbl{position:absolute;left:10px;right:10px;bottom:16px;text-align:center;font-size:11px;line-height:1.4;letter-spacing:.04em;color:var(--on-dark-sub)}
+.st-btn{position:relative;z-index:5;min-height:48px;padding:0 var(--s5);border:1px solid rgba(239,233,222,.32);border-radius:999px;background:rgba(36,34,31,.6);color:var(--on-dark);font-size:15px;letter-spacing:.04em}
+.st-btn[aria-disabled="true"]{opacity:.45;cursor:default}
+.st-btn:active{transform:scale(.985)}
+.st-btn:focus-visible{outline:2px solid var(--accent-dark);outline-offset:3px}
+.st-cap{display:grid;margin-top:var(--s3);text-align:center}
+.st-cap>div{grid-area:1/1;min-width:0}
+.st-cap b{display:block;font-family:var(--serif);font-weight:500;font-size:17px;line-height:1.4}
+.st-cap small{display:block;font-size:12px;line-height:1.5;color:var(--sub);margin-top:2px}
+.st-cap .tag{margin-top:6px}
+.st-cap .cap-b{visibility:hidden}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+/* 静止の見た目 */
+.stage:not([data-state="idle"]) .st-mudra .fr{opacity:1}
+.stage[data-state="light"] .st-mudra,.stage[data-state="light"] .st-seed{opacity:.25}
+.stage[data-state="shown"] .st-mudra,.stage[data-state="shown"] .st-seed{opacity:0}
+.stage[data-state="light"] .st-glow{opacity:1;transform:translate(-50%,-50%) scale(.85)}
+.stage[data-state="shown"] .st-glow{opacity:.35;transform:translate(-50%,-50%) scale(1)}
+.stage[data-state="light"] .st-ring{opacity:.35;transform:translate(-50%,-50%) scale(1.6)}
+.stage[data-state="light"] .st-sparks i{opacity:.8;transform:translate(calc(var(--x) * .55),calc(var(--y) * .55))}
+.stage[data-state="shown"] .st-fig{visibility:visible;opacity:1}
+.stage[data-state="shown"] .cap-a{visibility:hidden}
+.stage[data-state="shown"] .cap-b{visibility:visible}
+/* 動き */
+.stage[data-state="mudra"] .st-mudra .fr:not(:first-child){animation:stFrame .3s calc(var(--i) * .5s) ease both}
+.stage:is([data-state="light"],[data-state="shown"]) .st-mudra{animation:stFade .6s ease both}
+.stage:is([data-state="light"],[data-state="shown"]) .st-seed{animation:stSeed .8s ease both}
+.stage:is([data-state="light"],[data-state="shown"]) .st-glow{animation:stGlow 2s ease-out both}
+.stage:is([data-state="light"],[data-state="shown"]) .st-ring{animation:stRing 1.3s ease-out both}
+.stage:is([data-state="light"],[data-state="shown"]) .st-sparks i{animation:stMote 1.5s var(--d) cubic-bezier(.2,.6,.3,1) both}
+.stage[data-state="shown"] .st-fig{animation:ink 1.2s cubic-bezier(.2,.6,.2,1) both}/* 出会いの梵字と同じ「にじみ」 */
+.stage[data-state="shown"] .cap-b{animation:rise .6s .4s ease both}
+.stage.still *{animation:none!important}
+@keyframes stFrame{from{opacity:0}to{opacity:1}}
+@keyframes stFade{from{opacity:1}to{opacity:0}}
+@keyframes stSeed{from{opacity:.6;filter:none;transform:none}to{opacity:0;filter:blur(8px);transform:scale(1.06)}}
+@keyframes stGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:1}100%{opacity:.35;transform:translate(-50%,-50%) scale(1)}}
+@keyframes stRing{from{opacity:.7;transform:translate(-50%,-50%) scale(.5)}to{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
+@keyframes stMote{0%{opacity:0;transform:translate(0,0) scale(.4)}25%{opacity:.9}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}}
+@media (prefers-reduced-motion:reduce){.stage *{animation:none!important}}
+
 /* ---------- シート（予約・保存の見本） ---------- */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(20,18,16,.55);display:none;align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
@@ -290,7 +360,9 @@ figcaption .tag{margin-top:6px}
   </div>
   <p>尊を直接開く（状態の見比べ）</p>
   <div class="row" id="rvSons"></div>
-  <p style="font-weight:400">千手・大日＝手印あり／文殊・不動・阿弥陀＝仏様の画像あり／真言は8尊とも台帳で監修前（STAGE='dev' の間は全尊で下書きを表示）／虚空蔵・普賢・勢至＝枠なし</p>
+  <p>舞台（手印と仏さまの姿）の状態</p>
+  <div class="row"><button data-stg="idle">待機</button><button data-stg="mudra">結ぶ</button><button data-stg="light">光</button><button data-stg="shown">現れる</button></div>
+  <p style="font-weight:400">千手・大日＝手印あり（コマ3枚は素材待ち）／文殊・不動・阿弥陀＝仏様の画像の候補あり（写真はまだ入れていない）／虚空蔵・普賢・勢至＝手印も画像もなし（光のあとに準備中の枠）／真言は8尊とも台帳で監修前（STAGE='dev' の間は全尊で下書きを表示）</p>
 </div>
 
 <script>
@@ -319,7 +391,7 @@ const SONS = {
              en:'A form of Kannon who vowed to save all beings and so gained a thousand hands and eyes. The number signifies the boundless reach of compassion and rescue.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン バザラ タラマ キリク',en:'on bazara tarama kiriku'},
-    mudra:{name:{ja:'合掌印',en:'Gasshō-in'},note:{ja:'胸の前で手を合わせる',en:'Palms joined at the chest'},review:'draft'},
+    mudra:{name:{ja:'合掌印',en:'Gasshō-in'},note:{ja:'胸の前で手を合わせる',en:'Palms joined at the chest'},review:'draft', frames:null},
     image:null, shared:'amida'},
   kokuzo:{eto:[1,2], name:{ja:'虚空蔵菩薩',en:'Kokuzo Bosatsu (Akasagarbha Bodhisattva)'}, yomi:'こくうぞうぼさつ', kana:'タラーク', roma:'trāḥ',
     cps:[0x1159D,0x115BF,0x115A8,0x115AF,0x115BE], wish:{ja:'学びと記憶',en:'Learning, memory'},
@@ -335,7 +407,7 @@ const SONS = {
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン アハラシャノウ',en:'on ahara shanou'},
     mudra:null,
-    image:{credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}},
+    image:{src:null, alt:null, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}},
   fugen:{eto:[4,5], name:{ja:'普賢菩薩',en:'Fugen Bosatsu (Samantabhadra Bodhisattva)'}, yomi:'ふげんぼさつ', kana:'アン', roma:'aṃ',
     cps:[0x11580,0x115BD], wish:{ja:'続ける力',en:'Perseverance'},
     meaning:{ja:'悟りの教えを実践する面を象徴する菩薩。釈迦如来の右の脇侍で、六牙の白象に乗る姿で表される。',
@@ -356,7 +428,7 @@ const SONS = {
              en:'The central Buddha of esoteric Buddhism, embodying the truth of the cosmos. Other Buddhas and bodhisattvas are said to emerge from Dainichi.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン アビラウンケン バザラダトバン',en:'on abiraunken bazaradatoban'},
-    mudra:{name:{ja:'智拳印',en:'Chiken-in'},note:{ja:'左の人差し指を右手で包む',en:'Right hand holds the raised left index finger'},review:'draft'},
+    mudra:{name:{ja:'智拳印',en:'Chiken-in'},note:{ja:'左の人差し指を右手で包む',en:'Right hand holds the raised left index finger'},review:'draft', frames:null},
     image:null},
   fudo:{eto:[9], name:{ja:'不動明王',en:'Fudo Myoo (Acala, the Immovable Wisdom King)'}, yomi:'ふどうみょうおう', kana:'カーン', roma:'hāṃ',
     cps:[0x115AE,0x115AF,0x115BD], wish:{ja:'ゆるがぬ心',en:'Steadfast heart'},
@@ -365,7 +437,7 @@ const SONS = {
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'ノウマク サンマンダ バザラダンカン',en:'noumaku sanmanda bazaradankan'},
     mudra:null,
-    image:{credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}},
+    image:{src:null, alt:null, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}},
   amida:{eto:[10,11], name:{ja:'阿弥陀如来',en:'Amida Nyorai (Amitabha Buddha)'}, yomi:'あみだにょらい', kana:'キリーク', roma:'hrīḥ',
     cps:[0x115AE,0x115BF,0x115A8,0x115B1,0x115BE], wish:{ja:'安らぎ',en:'Peace of mind'},
     meaning:{ja:'西方の極楽浄土の教主とされる如来。名は「無限の光」「無限の寿命」を意味する語の音写で、生きとし生けるものを救うとされる。',
@@ -373,8 +445,11 @@ const SONS = {
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン アミリタ テイセイカラウン',en:'on amirita teisei karaun'},
     mudra:null,
-    image:{credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}, shared:'senju'}
+    image:{src:'sozai/cma-1960.197/1960.197_web.jpg', alt:{ja:'阿弥陀如来立像（1269年、クリーブランド美術館蔵）',en:'Standing Amida Nyorai, 1269, Cleveland Museum of Art'}, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft', ratio:'553/900'}, shared:'senju'}
 };
+// 舞台の素材の形（design.md 5.4）。今は src を入れていない（画像の取得は社長の承認が要る）
+//   mudra.frames：null（素材待ちの枠を 3 コマ）または [{src:'img/mudra/dainichi-1.webp', alt:{ja:'…',en:'…'}}, …]（2〜3 枚、3:4 縦）
+//   image：null（準備中の枠）または {src:'img/son/monju.webp' か null, alt:{ja:'…',en:'…'} か null, credit:'…', review:'draft', pos:'50% 20%'（省略可。切り抜く位置）, ratio:'553/900'（省略可。入れると切らずに全身を見せる。画像の幅/高さ）}
 // 英語名は台帳の「Senju Kannon (Thousand-Armed Kannon)」の形。見出しでは括弧の前を名前、括弧の中を添え書きとして2行に分けて見せる
 const enShort = s => s.name.en.replace(/\s*\(.*\)\s*$/, '');
 const enGloss = s => { const m = s.name.en.match(/\((.*)\)\s*$/); return m ? m[1] : ''; };
@@ -425,7 +500,12 @@ const T = {
     credits:'梵字の字形：Noto Sans Siddham（SIL Open Font License 1.1）。画像の出典は各画像の下に記します。モニター版（2026年12月）。',
     preparing:'準備中です。スタッフに声をかけてください。', close:'閉じる',
     savePreview:'保存される画像の見本', saveMock:'モックでは保存しません。本番では画像を長押しして写真に保存します。',
-    audioMock:'モックでは音は鳴りません（本番は同梱の音声ファイル）'
+    audioMock:'モックでは音は鳴りません（本番は同梱の音声ファイル）',
+    // 舞台（手印と仏さまの姿）。手印の無い尊に「印を結ぶ」と書かない。見る人に所作を求める文は書かない
+    altImage:'', stagePlayMudra:'印を結ぶ', stagePlayImage:'仏さまの姿を見る', stageReplay:'もう一度見る',
+    imagePending:'仏さまの姿（準備中）', stageSeedCap:'この一字が表す仏さま',
+    mudraAlt:(n,i,c)=>`${n}を結ぶ手（${i}/${c}）`,
+    stageDone:s=>`${s.name.ja}の姿が現れました。`, stageDonePending:s=>`${s.name.ja}の姿は準備中です。`
   },
   en:{
     eyebrow:'SNOW COUNTRY RETREAT OGIYA', lede:'Discover Japanese wisdom. Create your own connection.',
@@ -469,7 +549,12 @@ const T = {
     credits:'Bonji glyphs: Noto Sans Siddham (SIL Open Font License 1.1). Image sources are shown under each image. Monitor edition, December 2026.',
     preparing:'Coming soon. Please ask our staff.', close:'Close',
     savePreview:'Preview of the saved image', saveMock:'This mock does not save. In the app, long-press the image to save it to Photos.',
-    audioMock:'No sound in this mock (the app plays a bundled audio file)'
+    audioMock:'No sound in this mock (the app plays a bundled audio file)',
+    // Stage (mudra and image)
+    altImage:'尊像', stagePlayMudra:'Form the mudra', stagePlayImage:'Reveal the image', stageReplay:'Watch again',
+    imagePending:'Image in preparation', stageSeedCap:'The figure this character stands for',
+    mudraAlt:(n,i,c)=>`Hands forming the ${n} mudra (${i} of ${c})`,
+    stageDone:s=>`The image of ${enShort(s)} has appeared.`, stageDonePending:s=>`The image of ${enShort(s)} is in preparation.`
   }
 };
 
@@ -540,8 +625,97 @@ function renderEto(){
     : `<span class="k">${e.k}</span><span class="e">Year of the ${e.en}</span>`;
 }
 
+/* ---------- 舞台：手印と仏さまの姿（design.md 5.4） ----------
+   流れ：待機 idle →（手印のある尊だけ）結ぶ mudra → 光 light → 現れる shown。全体 3.5 秒以内
+   タイマーは stageTimers に集め、描き直し・画面移動・再生のたびに必ず全部止める。リスナーは足さない（クリックは document の委任で受ける） */
+const STAGE_MS = {frame:500, toShow:800, done:2000}; // CSS の .5s／ink 1.2s（0.8＋1.2＝2.0）と合わせる
+const STAGE_PLACEHOLDER_FRAMES = 3; // 手印の写真が届くまで、素材待ちの枠を何コマ見せるか
+let stageTimers = [];
+const stageClear = () => { stageTimers.forEach(clearTimeout); stageTimers = []; };
+const later = (ms, fn) => { stageTimers.push(setTimeout(fn, ms)); };
+const reduceMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+// 光の粒 14 個。黄金角で散らし、少し上へ流す（位置は固定。毎回同じ形）
+const MOTES_HTML = Array.from({length:14}, (_, i) => {
+  const a = i * 2.39996, r = 70 + (i * 37) % 60;
+  const x = Math.round(Math.cos(a) * r), y = Math.round(Math.sin(a) * r * .8 - 24);
+  return `<i style="--x:${x}px;--y:${y}px;--d:${(i % 5) * 90}ms;--z:${2 + (i % 3)}px"></i>`;
+}).join('');
+
+function stageSec(s, L){
+  const m = s.mudra, im = s.image;
+  const nm = L === 'en' ? enShort(s) : s.name.ja;
+  const frames = m ? ((m.frames && m.frames.length) ? m.frames : Array.from({length:STAGE_PLACEHOLDER_FRAMES}, () => null)) : [];
+  const n = frames.length;
+  const whole = !!(im && im.src && im.ratio && /^\d+(\.\d+)?\s*\/\s*\d+(\.\d+)?$/.test(im.ratio)); // 全身を見せる画像。比率は「幅/高さ」
+  const pend =(mark, lbl) => `<div class="st-pend"><span class="mark" aria-hidden="true">${mark}</span><span class="lbl">${lbl}</span></div>`;
+  const under = n
+    ? `<div class="st-mudra">${frames.map((f, i) => `<div class="fr" style="--i:${i}">${
+        f && f.src ? `<img class="st-img" src="${f.src}" alt="${(f.alt && f.alt[L]) || t('mudraAlt', m.name[L], i + 1, n)}">`
+                   : pend('印', `${t('photoPending')} ${i + 1}/${n}`)}</div>`).join('')}</div>`
+    : `<div class="st-seed" lang="sa" aria-hidden="true">${glyphOf(s)}</div>`; // 手印の無い尊は、出会った一字から姿へ
+  const fig = im && im.src
+    ? `<img class="st-img${whole ? ' soft' : ''}" src="${im.src}" alt="${(im.alt && im.alt[L]) || nm}"${!whole && im.pos ? ` style="object-position:${im.pos}"` : ''}>`
+    : pend('尊', im ? t('photoPending') : t('imagePending'));
+  const sep = L === 'ja' ? '：' : ': ';
+  const capA = m ? `<b>${m.name[L]}</b><small>${m.note[L]}</small>${tag(m.review)}`
+                 : `<b>${nm}</b><small>${t('stageSeedCap')}</small>`;
+  const capB = `<b>${nm}</b>` + (m ? `<small>${t('mudraLabel')}${sep}${m.name[L]}</small>` : '')
+    + (im ? `<small>${im.credit}</small>${tag(im.review)}` : '');
+  const altTxt = t(m ? 'altForm' : 'altImage');
+  return `<section class="sec">
+      <div class="sec-h"><h2>${m ? t('secForm') : t('imageLabel')}</h2>${altTxt ? `<span class="alt">${altTxt}</span>` : ''}</div>
+      <div class="stage" id="stage" data-state="idle" data-frames="${n}">
+        <div class="st-box">
+          <div class="st-view${whole ? ' whole' : ''}"${whole ? ` style="--r:${im.ratio}"` : ''}>
+            ${under}
+            <div class="st-light" aria-hidden="true"><span class="st-glow"></span><span class="st-ring"></span></div>
+            <div class="st-fig">${fig}</div>
+            <div class="st-sparks" aria-hidden="true">${MOTES_HTML}</div>
+          </div>
+          <button type="button" class="st-btn" data-act="stage" aria-disabled="false">${n ? t('stagePlayMudra') : t('stagePlayImage')}</button>
+        </div>
+        <div class="st-cap"><div class="cap-a">${capA}</div><div class="cap-b">${capB}</div></div>
+        <p class="sr" id="stageLive" aria-live="polite"></p>
+      </div></section>`;
+}
+function stageBtn(st){
+  const b = st.querySelector('.st-btn'), busy = st.dataset.busy === '1';
+  b.setAttribute('aria-disabled', busy ? 'true' : 'false');
+  b.textContent = (!busy && st.dataset.state === 'shown') ? t('stageReplay') : (+st.dataset.frames ? t('stagePlayMudra') : t('stagePlayImage'));
+}
+function stageAnnounce(){
+  const s = SONS[lastResult], live = $('stageLive'); if (!s || !live) return;
+  live.textContent = (s.image && s.image.src) ? t('stageDone', s) : t('stageDonePending', s);
+}
+// 動かさずに、その状態の見た目にする（確認用・言語切り替え後・動きを減らす設定）
+function stageTo(name){
+  const st = $('stage'); if (!st) return;
+  stageClear();
+  st.classList.add('still'); st.dataset.busy = ''; st.dataset.state = name;
+  stageBtn(st);
+}
+function stagePlay(){
+  const st = $('stage'); if (!st || st.dataset.busy === '1') return; // 再生中の連打は無視
+  stageClear();
+  $('stageLive').textContent = '';
+  if (reduceMotion()){ stageTo('shown'); later(60, stageAnnounce); return; } // 光と粒を省き、姿をすぐ出す
+  const n = +st.dataset.frames;
+  st.classList.remove('still');
+  st.dataset.state = 'idle'; void st.offsetWidth; // 前回の動きを巻き戻す
+  st.dataset.busy = '1';
+  if (n) st.dataset.state = 'mudra';
+  stageBtn(st);
+  const lightAt = n * STAGE_MS.frame;
+  later(lightAt, () => { st.dataset.state = 'light'; });
+  later(lightAt + STAGE_MS.toShow, () => { st.dataset.state = 'shown'; });
+  later(lightAt + STAGE_MS.done, () => { st.dataset.busy = ''; stageBtn(st); stageAnnounce(); });
+}
+// 確認用（状態ごとの画面写真用）。'idle' | 'mudra' | 'light' | 'shown' を渡すと、動きを待たずにその状態の見た目になる。本番では消す
+window.__stage = name => { if (['idle','mudra','light','shown'].includes(name)) stageTo(name); };
+
 function renderResult(id, year, animate){
   const s = SONS[id]; if (!s) return go('#/');
+  stageClear();
   lastResult = id;
   const L = lang, O = L === 'ja' ? 'en' : 'ja';
   const o = s.shared ? SONS[s.shared] : null;
@@ -567,15 +741,8 @@ function renderResult(id, year, animate){
     : `<div class="pending"><p>${t('mantraPending')}</p><small>${t('mantraPendingSub')}</small></div>`;
   const mantraTag = showMantra ? tag(s.review.mantra) : '';
 
-  // 手印と仏様の画像：素材のある枠だけ出す。両方なければ節ごと消す
-  const figs = [];
-  if (s.mudra) figs.push(`<figure><div class="frame"><span class="mark" aria-hidden="true">印</span><span class="lbl">${t('photoPending')}</span></div>
-    <figcaption><b>${s.mudra.name[L]}</b><small>${s.mudra.note[L]}</small>${tag(s.mudra.review)}</figcaption></figure>`);
-  if (s.image) figs.push(`<figure><div class="frame"><span class="mark" aria-hidden="true">尊</span><span class="lbl">${t('photoPending')}</span></div>
-    <figcaption><b>${s.name[L]}</b><small>${s.image.credit}</small></figcaption></figure>`);
-  const formSec = figs.length ? `<section class="sec">
-      <div class="sec-h"><h2>${figs.length === 2 ? t('secForm') : (s.mudra ? t('mudraLabel') : t('imageLabel'))}</h2></div>
-      <div class="figs ${figs.length === 1 ? 'one' : ''}">${figs.join('')}</div></section>` : '';
+  // 手印と仏様の姿：8 尊すべてに「舞台」を出す（design.md 5.4）
+  const formSec = stageSec(s, L);
 
   const shared = o ? `<div class="shared" id="shared">
       <h3><span class="g2" aria-hidden="true">${glyphOf(s)}</span>${t('sharedTitle')}</h3>
@@ -637,6 +804,7 @@ function renderResult(id, year, animate){
 /* ---------- 画面遷移（ハッシュ。端末の戻るボタンが効く） ---------- */
 function go(h){ if (location.hash === h) route(); else location.hash = h; }
 function route(opts={}){
+  stageClear(); // 画面が変わるときは舞台のタイマーを残さない
   const h = location.hash || '#/';
   const parts = h.replace(/^#\/?/, '').split('/');
   document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
@@ -661,6 +829,7 @@ document.addEventListener('click', e => {
   const act = a.dataset.act;
   if (act === 'know') $('know').scrollIntoView({behavior:'smooth'});
   if (act === 'audio') toast(t('audioMock'));
+  if (act === 'stage') stagePlay();
   if (act === 'reserve') openSheet(`<p style="font-family:var(--serif);font-size:19px">${t('preparing')}</p><button class="btn-line" data-act="close">${t('close')}</button>`);
   if (act === 'save') openSheet(saveCard());
   if (act === 'close') closeSheet();
@@ -670,7 +839,9 @@ document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click
   lang = b.dataset.lang; applyStatic();
   if ($('v-result').classList.contains('on')){
     const y = +$('v-result').dataset.year || null, sc = window.scrollY;
+    const prev = $('stage') ? $('stage').dataset.state : 'idle';
     renderResult(lastResult, y, false); window.scrollTo(0, sc);
+    if (prev && prev !== 'idle') stageTo('shown'); // 舞台を見ている途中・見た後なら、終わりの姿で描き直す（もう一度は押せば見られる）
   }
 }));
 $('year').addEventListener('change', renderEto);
@@ -701,6 +872,7 @@ $('rvBtn').addEventListener('click', () => $('rv').classList.toggle('on'));
 $('rvSons').innerHTML = ORDER.map(id => `<button data-rvs="${id}">${SONS[id].name.ja}</button>`).join('');
 $('rv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.stg){ const st = $('stage'); if (st && $('v-result').classList.contains('on')){ st.scrollIntoView({block:'center'}); window.__stage(b.dataset.stg); } return; }
   if (b.dataset.rvs) go(`#/bonji/${b.dataset.rvs}`);
   const r = b.dataset.rv;
   if (r === 'r3') go(`#/bonji/${lastResult}`);
