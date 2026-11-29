@@ -112,6 +112,13 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .cue{margin-top:var(--s6);min-height:48px;padding:0 var(--s5);border:1px solid rgba(239,233,222,.28);border-radius:999px;background:none;color:var(--on-dark);font-size:15px}
 .cue i{font-style:normal;margin-left:6px;color:var(--accent-dark)}
 .reveal .glyph{animation:ink 1.6s cubic-bezier(.2,.6,.2,1) both}
+/* 先生の書（SONS[].sho）。フォントの .glyph とは別のクラス。墨の面では書の透明度を型にして和紙色 #f4efe5 で塗る。
+   大きさ：フォントの字（clamp(132px,44vw,210px)）と見た目の高さをそろえる。書は横に広いので正方形の箱で受ける */
+.sho-dark{background:#f4efe5;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+.sho{width:clamp(150px,50vw,236px);aspect-ratio:1/1;margin:var(--s4) auto var(--s3);flex:none}
+.reveal .sho{animation:ink 1.6s cubic-bezier(.2,.6,.2,1) both}
+.sho-by{margin:var(--s3) 0 0;font-size:12px;letter-spacing:.04em;color:var(--on-dark-sub);display:flex;gap:var(--s2);align-items:center;justify-content:center;flex-wrap:wrap}
+.reveal .sho-by{animation:rise .8s .9s ease both}
 .reveal .reading,.reveal .rule,.reveal .son,.reveal .son-sub,.reveal .tag,.reveal .shared-mark{animation:rise .8s .9s ease both}
 .reveal .cue{animation:rise .8s 1.3s ease both}
 @keyframes ink{from{opacity:0;filter:blur(10px);transform:scale(.97)}to{opacity:1;filter:none;transform:none}}
@@ -131,6 +138,11 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .shared{background:var(--washi-2);border-radius:14px;padding:var(--s5);margin:var(--s4) 0 var(--s2)}
 .shared h3{font-family:var(--serif);font-weight:500;font-size:18px;margin:0 0 var(--s2);display:flex;gap:var(--s3);align-items:center;flex-wrap:wrap}
 .shared h3 .g2{font-family:var(--siddham);font-size:34px;line-height:1}
+.shared h3 .g2-sho{display:block;width:40px;height:40px;object-fit:contain;flex:none}
+/* お手本（書のある尊だけ。書き順の節と入れ替える）。札の地の紙に墨の書をそのまま。内枠は「素材待ち」の印なので付けない */
+.model{max-width:300px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9%}
+.model img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain}
+.model-by{display:flex;gap:var(--s2);align-items:center;justify-content:center;flex-wrap:wrap;margin:var(--s3) 0 0;font-size:13px;color:var(--sub)}
 .shared p{font-size:15px;margin:0 0 var(--s2)}
 .mantra-text{font-family:var(--serif);font-size:19px;line-height:1.75;margin:0;text-wrap:pretty}
 .mantra-text.ja{letter-spacing:.04em;word-spacing:.15em}
@@ -201,6 +213,8 @@ figcaption .tag{margin-top:6px}
 .st-mudra .fr{position:absolute;inset:0;opacity:0}
 .st-mudra .fr:first-child{opacity:1}
 .st-seed{display:grid;place-items:center;padding-top:.3em;font-family:var(--siddham);font-size:min(104px,26vw);line-height:1.3;color:#f4efe5;opacity:.6}
+.st-seed.is-sho{padding-top:0}
+.st-seed .sho-in{width:78%;aspect-ratio:1/1}
 .st-light{position:absolute;inset:0;z-index:2;pointer-events:none}
 .st-glow{position:absolute;left:50%;top:50%;width:200%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle,rgba(244,239,229,.42) 0,rgba(200,176,140,.2) 32%,rgba(200,176,140,0) 66%);opacity:0;transform:translate(-50%,-50%) scale(.2)}
 .st-ring{position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1/1;border:1px solid var(--accent-dark);border-radius:50%;opacity:0;transform:translate(-50%,-50%) scale(.5)}
@@ -242,6 +256,9 @@ figcaption .tag{margin-top:6px}
 .stage[data-state="shown"] .cap-b{visibility:visible}
 /* 動き */
 .stage[data-state="mudra"] .st-mudra .fr:not(:first-child){animation:stFrame .3s calc(var(--i) * .5s) ease both}
+/* コマが 1 枚のとき：待機では結び終えた形を薄く控えめに（不透明度 0.45、0.98 倍）。押すと 0.6 秒で澄み、残りは止めて形を読ませる（計 1.5 秒） */
+.stage[data-frames="1"][data-state="idle"] .st-mudra .fr{opacity:.45;transform:scale(.98)}
+.stage[data-frames="1"][data-state="mudra"] .st-mudra .fr{animation:stFrameOne .6s ease both}
 .stage:is([data-state="light"],[data-state="shown"]) .st-mudra{animation:stFade .6s ease both}
 .stage:is([data-state="light"],[data-state="shown"]) .st-seed{animation:stSeed .8s ease both}
 .stage:is([data-state="light"],[data-state="shown"]) .st-glow{animation:stGlow 2s ease-out both}
@@ -251,6 +268,7 @@ figcaption .tag{margin-top:6px}
 .stage[data-state="shown"] .cap-b{animation:rise .6s .4s ease both}
 .stage.still *{animation:none!important}
 @keyframes stFrame{from{opacity:0}to{opacity:1}}
+@keyframes stFrameOne{from{opacity:.45;transform:scale(.98)}to{opacity:1;transform:none}}
 @keyframes stFade{from{opacity:1}to{opacity:0}}
 @keyframes stSeed{from{opacity:.6;filter:none;transform:none}to{opacity:0;filter:blur(8px);transform:scale(1.06)}}
 @keyframes stGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}35%{opacity:1}100%{opacity:.35;transform:translate(-50%,-50%) scale(1)}}
@@ -270,6 +288,8 @@ figcaption .tag{margin-top:6px}
 .card::before{content:"";position:absolute;inset:3%;border:1px solid var(--line-2)}
 .card .c-top{font-family:var(--serif-en);font-size:10px;letter-spacing:.3em;color:var(--sub)}
 .card .c-g{font-family:var(--siddham);font-size:96px;line-height:1.25}
+.card .c-sho{display:block;width:110px;height:110px;object-fit:contain;margin:0 auto 6px}
+.card .c-s{font-size:9px;letter-spacing:.06em;color:var(--sub);margin-top:4px}
 .card .c-r{font-family:var(--serif-en);font-style:italic;font-size:17px;line-height:1.2}
 .card .c-r span{font-family:var(--serif-ja);font-style:normal;font-size:11px;color:var(--sub);margin-left:6px}
 .card .c-n{font-family:var(--serif-en);font-size:15px;line-height:1.3;margin-top:6px}
@@ -381,6 +401,17 @@ const ETO = [ // (西暦-4) % 12
 
 const ORDER = ['senju','kokuzo','monju','fugen','seishi','dainichi','fudo','amida'];
 
+// 先生の書（design.md 5.5・7章）。SONS[].sho があれば書、無ければフォント。字が同じ尊は同じ書を共有する
+//   src：背景が透明な墨色の字（webp/png）。和紙の上ではそのまま、墨の上では透明度を型（mask）にして和紙色で塗る
+//        → 濃淡を残した版に差し替えるときは、このファイルを置き換えるだけで濃淡も墨の面に出る
+//   mask：字の形だけの白黒（白＝字）。今は使っていない（透明度の型で足りるため）。予備として持つ
+//   credit：作者の表示。名前の出し方は先生に確認中なので「表記は仮」の札を付ける（temp:true）
+//   公開版では名前を出さない（2026-11-29 社長決定）
+const SHO = {
+  kiriku:{src:'sozai/sho-kiriku/kiriku-ink.webp', mask:'sozai/sho-kiriku/kiriku-mask.png',
+          credit:{ja:'書：先生の直筆', en:'Calligraphy: hand-brushed by our teacher'}, temp:true}
+};
+
 // name / yomi / kana / roma / cps / wish / meaning / mantra.ja・en は台帳 research/2026-11-21-daicho-shitagaki.csv の文字列そのまま
 // （son_ja・son_en・son_yomi・shuji_kana・shuji_roma・codepoints・negai_*・imi_*・shingon_kana・shingon_roma）。
 // 台帳の kanshu_jotai は全行「未」なので review はすべて draft、mantra.status はすべて pending
@@ -391,8 +422,11 @@ const SONS = {
              en:'A form of Kannon who vowed to save all beings and so gained a thousand hands and eyes. The number signifies the boundless reach of compassion and rescue.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン バザラ タラマ キリク',en:'on bazara tarama kiriku'},
-    mudra:{name:{ja:'合掌印',en:'Gasshō-in'},note:{ja:'胸の前で手を合わせる',en:'Palms joined at the chest'},review:'draft', frames:null},
-    image:null, shared:'amida'},
+    // 手印は資料と動画に合わせて千手八葉印へ（下書き。監修者の確認待ち）
+    mudra:{name:{ja:'千手八葉印',en:'Senju hachiyō-in'},note:{ja:'親指を並べ、人差し指を曲げ、ほかの指を開く',en:'Thumbs side by side, index fingers bent, the other fingers open'},review:'draft',
+      frames:[{src:'sozai/te-senju/te-senju-hachiyo-anime-v1.webp', alt:{ja:'千手八葉印を結んだ両手の絵',en:'Illustration of two hands forming the Senju hachiyō-in mudra'}}],
+      credit:{ja:'絵：手の写真をもとに AI で作成（仮）',en:'Illustration: AI-generated from a photo of real hands (draft)'}},
+    image:null, shared:'amida', sho:SHO.kiriku},
   kokuzo:{eto:[1,2], name:{ja:'虚空蔵菩薩',en:'Kokuzo Bosatsu (Akasagarbha Bodhisattva)'}, yomi:'こくうぞうぼさつ', kana:'タラーク', roma:'trāḥ',
     cps:[0x1159D,0x115BF,0x115A8,0x115AF,0x115BE], wish:{ja:'学びと記憶',en:'Learning, memory'},
     meaning:{ja:'虚空のように限りない智慧と福徳をそなえるとされる菩薩。右手に智慧の剣、左手に福徳の宝珠を持つ姿で表される。',
@@ -445,10 +479,10 @@ const SONS = {
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン アミリタ テイセイカラウン',en:'on amirita teisei karaun'},
     mudra:null,
-    image:{src:'sozai/cma-1960.197/1960.197_web.jpg', alt:{ja:'阿弥陀如来立像（1269年、クリーブランド美術館蔵）',en:'Standing Amida Nyorai, 1269, Cleveland Museum of Art'}, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft', ratio:'553/900'}, shared:'senju'}
+    image:{src:'sozai/cma-1960.197/1960.197_web.jpg', alt:{ja:'阿弥陀如来立像（1269年、クリーブランド美術館蔵）',en:'Standing Amida Nyorai, 1269, Cleveland Museum of Art'}, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft', ratio:'553/900'}, shared:'senju', sho:SHO.kiriku}
 };
 // 舞台の素材の形（design.md 5.4）。今は src を入れていない（画像の取得は社長の承認が要る）
-//   mudra.frames：null（素材待ちの枠を 3 コマ）または [{src:'img/mudra/dainichi-1.webp', alt:{ja:'…',en:'…'}}, …]（2〜3 枚、3:4 縦）
+//   mudra.frames：null（素材待ちの枠を 3 コマ）または [{src:'img/mudra/dainichi-1.webp', alt:{ja:'…',en:'…'}}, …]（1〜3 枚、3:4 縦。1 枚なら結び終えた形を 1.5 秒見せる）。絵の出どころは mudra.credit:{ja,en}（コマに src があるときだけ待機の説明に出す）
 //   image：null（準備中の枠）または {src:'img/son/monju.webp' か null, alt:{ja:'…',en:'…'} か null, credit:'…', review:'draft', pos:'50% 20%'（省略可。切り抜く位置）, ratio:'553/900'（省略可。入れると切らずに全身を見せる。画像の幅/高さ）}
 // 英語名は台帳の「Senju Kannon (Thousand-Armed Kannon)」の形。見出しでは括弧の前を名前、括弧の中を添え書きとして2行に分けて見せる
 const enShort = s => s.name.en.replace(/\s*\(.*\)\s*$/, '');
@@ -505,7 +539,11 @@ const T = {
     altImage:'', stagePlayMudra:'印を結ぶ', stagePlayImage:'仏さまの姿を見る', stageReplay:'もう一度見る',
     imagePending:'仏さまの姿（準備中）', stageSeedCap:'この一字が表す仏さま',
     mudraAlt:(n,i,c)=>`${n}を結ぶ手（${i}/${c}）`,
-    stageDone:s=>`${s.name.ja}の姿が現れました。`, stageDonePending:s=>`${s.name.ja}の姿は準備中です。`
+    stageDone:s=>`${s.name.ja}の姿が現れました。`, stageDonePending:s=>`${s.name.ja}の姿は準備中です。`,
+    // 先生の書（お手本）
+    shoTemp:'表記は仮', secModel:'お手本', altModel:'',
+    modelNote:'この書をお手本に、結の間や瞑の間で、あなたの一字を書いてみてください。書き順の動画は準備中です。',
+    creditsSho:'梵字の書：先生の直筆（お名前は確認中）。画像の出典は各画像の下に記します。モニター版（2026年12月）。'
   },
   en:{
     eyebrow:'SNOW COUNTRY RETREAT OGIYA', lede:'Discover Japanese wisdom. Create your own connection.',
@@ -554,7 +592,11 @@ const T = {
     altImage:'尊像', stagePlayMudra:'Form the mudra', stagePlayImage:'Reveal the image', stageReplay:'Watch again',
     imagePending:'Image in preparation', stageSeedCap:'The figure this character stands for',
     mudraAlt:(n,i,c)=>`Hands forming the ${n} mudra (${i} of ${c})`,
-    stageDone:s=>`The image of ${enShort(s)} has appeared.`, stageDonePending:s=>`The image of ${enShort(s)} is in preparation.`
+    stageDone:s=>`The image of ${enShort(s)} has appeared.`, stageDonePending:s=>`The image of ${enShort(s)} is in preparation.`,
+    // Calligraphy (model)
+    shoTemp:'Credit provisional', secModel:'Your model', altModel:'お手本',
+    modelNote:'Use this calligraphy as your model when you write your character in Yui-no-ma or Mei-no-ma. A stroke-order video is in preparation.',
+    creditsSho:'Siddham calligraphy: hand-brushed by our teacher (name to be confirmed). Image sources are shown under each image. Monitor edition, December 2026.'
   }
 };
 
@@ -566,6 +608,10 @@ let lastResult = 'senju';
 const $ = id => document.getElementById(id);
 const t = (k,...a) => { const v = T[lang][k]; return typeof v === 'function' ? v(...a) : v; };
 const glyphOf = s => String.fromCodePoint(...s.cps);
+// 先生の書があれば返す。墨の面用は透明度を型にした塗り（.sho-dark）、和紙用はそのままの画像
+const shoOf = s => (s.sho && s.sho.src) ? s.sho : null;
+const shoMask = h => `-webkit-mask-image:url('${h.src}');mask-image:url('${h.src}')`;
+const shoBy = (h, cls='') => `${h.credit[lang]}${h.temp ? ` <span class="tag temp ${cls}">${t('shoTemp')}</span>` : ''}`;
 const tag = (st, cls='') => st === 'draft' ? `<span class="tag ${cls}">${t('reviewTag')}</span>` : '';
 const etoIndex = y => ((y - 4) % 12 + 12) % 12;
 
@@ -628,7 +674,9 @@ function renderEto(){
 /* ---------- 舞台：手印と仏さまの姿（design.md 5.4） ----------
    流れ：待機 idle →（手印のある尊だけ）結ぶ mudra → 光 light → 現れる shown。全体 3.5 秒以内
    タイマーは stageTimers に集め、描き直し・画面移動・再生のたびに必ず全部止める。リスナーは足さない（クリックは document の委任で受ける） */
-const STAGE_MS = {frame:500, toShow:800, done:2000}; // CSS の .5s／ink 1.2s（0.8＋1.2＝2.0）と合わせる
+const STAGE_MS = {frame:500, single:1500, toShow:800, done:2000}; // CSS の .5s／ink 1.2s（0.8＋1.2＝2.0）と合わせる
+// コマが 1 枚だけのときは、結び終えた形を single（1.5 秒）見せてから光へ。2 枚以上は frame × コマ数
+const mudraMs = n => n === 1 ? STAGE_MS.single : n * STAGE_MS.frame;
 const STAGE_PLACEHOLDER_FRAMES = 3; // 手印の写真が届くまで、素材待ちの枠を何コマ見せるか
 let stageTimers = [];
 const stageClear = () => { stageTimers.forEach(clearTimeout); stageTimers = []; };
@@ -652,12 +700,14 @@ function stageSec(s, L){
     ? `<div class="st-mudra">${frames.map((f, i) => `<div class="fr" style="--i:${i}">${
         f && f.src ? `<img class="st-img" src="${f.src}" alt="${(f.alt && f.alt[L]) || t('mudraAlt', m.name[L], i + 1, n)}">`
                    : pend('印', `${t('photoPending')} ${i + 1}/${n}`)}</div>`).join('')}</div>`
-    : `<div class="st-seed" lang="sa" aria-hidden="true">${glyphOf(s)}</div>`; // 手印の無い尊は、出会った一字から姿へ
+    : (shoOf(s) // 手印の無い尊は、出会った一字から姿へ（書があれば書）
+      ? `<div class="st-seed is-sho" aria-hidden="true"><span class="sho-in sho-dark" style="${shoMask(shoOf(s))}"></span></div>`
+      : `<div class="st-seed" lang="sa" aria-hidden="true">${glyphOf(s)}</div>`);
   const fig = im && im.src
     ? `<img class="st-img${whole ? ' soft' : ''}" src="${im.src}" alt="${(im.alt && im.alt[L]) || nm}"${!whole && im.pos ? ` style="object-position:${im.pos}"` : ''}>`
     : pend('尊', im ? t('photoPending') : t('imagePending'));
   const sep = L === 'ja' ? '：' : ': ';
-  const capA = m ? `<b>${m.name[L]}</b><small>${m.note[L]}</small>${tag(m.review)}`
+  const capA = m ? `<b>${m.name[L]}</b><small>${m.note[L]}</small>${m.credit && n && frames[0] && frames[0].src ? `<small>${m.credit[L]}</small>` : ''}${tag(m.review)}`
                  : `<b>${nm}</b><small>${t('stageSeedCap')}</small>`;
   const capB = `<b>${nm}</b>` + (m ? `<small>${t('mudraLabel')}${sep}${m.name[L]}</small>` : '')
     + (im ? `<small>${im.credit}</small>${tag(im.review)}` : '');
@@ -705,7 +755,7 @@ function stagePlay(){
   st.dataset.busy = '1';
   if (n) st.dataset.state = 'mudra';
   stageBtn(st);
-  const lightAt = n * STAGE_MS.frame;
+  const lightAt = mudraMs(n);
   later(lightAt, () => { st.dataset.state = 'light'; });
   later(lightAt + STAGE_MS.toShow, () => { st.dataset.state = 'shown'; });
   later(lightAt + STAGE_MS.done, () => { st.dataset.busy = ''; stageBtn(st); stageAnnounce(); });
@@ -719,6 +769,7 @@ function renderResult(id, year, animate){
   lastResult = id;
   const L = lang, O = L === 'ja' ? 'en' : 'ja';
   const o = s.shared ? SONS[s.shared] : null;
+  const sho = shoOf(s); // 先生の書（あれば字をすべて書に替える。design.md 5.5）
   const ctx = year ? t('ctxYear', year, ETO[etoIndex(year)]) : t('ctxWish', s.wish[L]);
   const reading = L === 'ja'
     ? `<p class="reading ja"><span class="kana">${s.kana}</span><span class="roma">${s.roma}</span></p>`
@@ -745,7 +796,7 @@ function renderResult(id, year, animate){
   const formSec = stageSec(s, L);
 
   const shared = o ? `<div class="shared" id="shared">
-      <h3><span class="g2" aria-hidden="true">${glyphOf(s)}</span>${t('sharedTitle')}</h3>
+      <h3>${sho ? `<img class="g2-sho" src="${sho.src}" alt="" aria-hidden="true">` : `<span class="g2" aria-hidden="true">${glyphOf(s)}</span>`}${t('sharedTitle')}</h3>
       <p>${t('sharedText', s, o)}</p>
       <button class="btn-text" data-go="#/bonji/${s.shared}">${t('sharedBtn', o)}</button>
       <div style="margin-top:6px">${tag('draft')}</div></div>` : '';
@@ -756,13 +807,15 @@ function renderResult(id, year, animate){
   <div class="encounter ${animate ? 'reveal' : ''}">
     <p class="ctx">${ctx}</p>
     <p class="kicker">${t('yourChar')}</p>
-    <div class="glyph" lang="sa" role="img" aria-label="${s.roma}">${glyphOf(s)}</div>
+    ${sho ? `<div class="sho sho-dark" role="img" aria-label="${s.roma}" style="${shoMask(sho)}"></div>`
+          : `<div class="glyph" lang="sa" role="img" aria-label="${s.roma}">${glyphOf(s)}</div>`}
     ${reading}
     <div class="rule"></div>
     <h1 class="son">${sonName}</h1>
     <p class="son-sub">${subLine}</p>
     ${tag(s.review.seed, 'on-dark')}
-    ${o ? `<p class="shared-mark">${t('sharedMark')}</p>` : ''}
+    ${sho ? `<p class="sho-by">${shoBy(sho, 'on-dark')}</p>` : ''}
+    ${o ?`<p class="shared-mark">${t('sharedMark')}</p>` : ''}
     <button class="cue" data-act="know">${t('scrollCue')}<i aria-hidden="true">&darr;</i></button>
   </div>
   <div class="know" id="know">
@@ -772,9 +825,13 @@ function renderResult(id, year, animate){
       <p class="meaning">${s.meaning[L]}</p></section>
     <section class="sec"><div class="sec-h"><h2>${t('secMantra')}</h2>${alt('altMantra')}${mantraTag}</div>${mantra}</section>
     ${formSec}
-    <section class="sec"><div class="sec-h"><h2>${t('secStroke')}</h2>${alt('altStroke')}</div>
+    ${sho ? `<section class="sec"><div class="sec-h"><h2>${t('secModel')}</h2>${alt('altModel')}</div>
+      <div class="model"><img src="${sho.src}" alt="${s.roma}"></div>
+      <p class="model-by">${shoBy(sho)}</p>
+      <p class="keep-note">${t('modelNote')}</p></section>`
+    : `<section class="sec"><div class="sec-h"><h2>${t('secStroke')}</h2>${alt('altStroke')}</div>
       <div class="frame stroke"><span class="ghost" aria-hidden="true">${glyphOf(s)}</span><span class="lbl">${t('strokePending')}</span></div>
-      <p class="keep-note">${t('strokeNote')}</p></section>
+      <p class="keep-note">${t('strokeNote')}</p></section>`}
     <section class="sec"><div class="sec-h"><h2>${t('secNext')}</h2></div>
       <div class="room">
         <p class="room-name"><span class="jp">結の間</span><span class="en">${t('yuiEn')}</span></p>
@@ -795,7 +852,7 @@ function renderResult(id, year, animate){
       ${shareBlock(s)}</section>
     <div class="endnav">
       <button class="btn-line" data-go="#/">${t('restart')}</button>
-      <p class="credits">${t('credits')}</p>
+      <p class="credits">${sho ? t('creditsSho') : t('credits')}</p>
     </div>
   </div>`;
   $('v-result').dataset.year = year || '';
@@ -848,15 +905,16 @@ $('year').addEventListener('change', renderEto);
 $('meet').addEventListener('click', () => { const y = +$('year').value; if (y) go(`#/bonji/${ETO[etoIndex(y)].son}/${y}`); });
 
 function saveCard(){
-  const s = SONS[lastResult], y = +$('v-result').dataset.year || null;
-  const ctx = y ? `${y} · ${ETO[etoIndex(y)].k}年 · Year of the ${ETO[etoIndex(y)].en}` : `${s.wish.en} · ${s.wish.ja}`;
+  const s = SONS[lastResult], y = +$('v-result').dataset.year || null, sho = shoOf(s);
+  const ctx = y ?`${y} · ${ETO[etoIndex(y)].k}年 · Year of the ${ETO[etoIndex(y)].en}` : `${s.wish.en} · ${s.wish.ja}`;
   return `<h2>${t('savePreview')}</h2>
     <div class="card" aria-label="preview">
       <div class="c-top">MY BONJI</div>
-      <div><div class="c-g">${glyphOf(s)}</div>
+      <div>${sho ? `<img class="c-sho" src="${sho.src}" alt="${s.roma}">` : `<div class="c-g">${glyphOf(s)}</div>`}
         <div class="c-r">${s.roma}<span>${s.kana}</span></div>
         <div class="c-n">${enShort(s)}<span>${s.name.ja}</span></div>
-        <div class="c-x">${ctx}</div></div>
+        <div class="c-x">${ctx}</div>
+        ${sho ? `<div class="c-s">${sho.credit.ja} · ${sho.credit.en}</div>` : ''}</div>
       <div class="c-b"><b>扇屋</b>OGIYA · YUZAWA · 2026.12${STAGE === 'public' ? '' : '<br>MONITOR EDITION'}</div>
     </div>
     <p class="mock-note">${t('saveMock')}</p>

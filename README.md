@@ -6,3 +6,5 @@
 - 梵字の字形：Noto Sans Siddham（SIL Open Font License 1.1）
 - 検索に出ない設定（noindex）にしています
 - 阿弥陀如来の写真：Cleveland Museum of Art（https://clevelandart.org/art/1960.197 ）、CC0。仮の素材です
+- 梵字の書（キリーク）：先生の直筆を写真から取り込んだものです。お名前の表記は確認中。無断での転載・利用はご遠慮ください
+- 手印の絵：実際の手の写真をもとに AI で作成した仮の絵です。印の形は監修前です
