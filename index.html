@@ -259,6 +259,9 @@ figcaption .tag{margin-top:6px}
 /* コマが 1 枚のとき：待機では結び終えた形を薄く控えめに（不透明度 0.45、0.98 倍）。押すと 0.6 秒で澄み、残りは止めて形を読ませる（計 1.5 秒） */
 .stage[data-frames="1"][data-state="idle"] .st-mudra .fr{opacity:.45;transform:scale(.98)}
 .stage[data-frames="1"][data-state="mudra"] .st-mudra .fr{animation:stFrameOne .6s ease both}
+/* 絵のコマが 2 枚以上：待機は 1 枚目（結ぶ前の形）をそのまま見せる。切り替えは 0.15 秒で上に重ねる
+   （透けて 2 枚が重なる時間を短くし、指が多く見えないように）。時刻は 0.5 秒ごと、完成の形は 0.8 秒止める（JS の mudraMs） */
+.stage[data-art="1"][data-state="mudra"] .st-mudra .fr:not(:first-child){animation-duration:.15s}
 .stage:is([data-state="light"],[data-state="shown"]) .st-mudra{animation:stFade .6s ease both}
 .stage:is([data-state="light"],[data-state="shown"]) .st-seed{animation:stSeed .8s ease both}
 .stage:is([data-state="light"],[data-state="shown"]) .st-glow{animation:stGlow 2s ease-out both}
@@ -424,7 +427,9 @@ const SONS = {
     mantra:{status:'pending',audio:'temp',ja:'オン バザラ タラマ キリク',en:'on bazara tarama kiriku'},
     // 手印は資料と動画に合わせて千手八葉印へ（下書き。監修者の確認待ち）
     mudra:{name:{ja:'千手八葉印',en:'Senju hachiyō-in'},note:{ja:'親指を並べ、人差し指を曲げ、ほかの指を開く',en:'Thumbs side by side, index fingers bent, the other fingers open'},review:'draft',
-      frames:[{src:'sozai/te-senju/te-senju-hachiyo-anime-v1.webp', alt:{ja:'千手八葉印を結んだ両手の絵',en:'Illustration of two hands forming the Senju hachiyō-in mudra'}}],
+      frames:[{src:'sozai/te-senju/te-senju-anime-1-hiraku.webp', alt:{ja:'両手を開き、小指を合わせた絵',en:'Illustration: both hands open, little fingers touching'}},
+              {src:'sozai/te-senju/te-senju-anime-2-awaseru.webp', alt:{ja:'親指をそろえ、指を立てた絵',en:'Illustration: thumbs together, fingers raised'}},
+              {src:'sozai/te-senju/te-senju-hachiyo-anime-v1.webp', alt:{ja:'千手八葉印を結んだ両手の絵',en:'Illustration of two hands forming the Senju hachiyō-in mudra'}}],
       credit:{ja:'絵：手の写真をもとに AI で作成（仮）',en:'Illustration: AI-generated from a photo of real hands (draft)'}},
     image:null, shared:'amida', sho:SHO.kiriku},
   kokuzo:{eto:[1,2], name:{ja:'虚空蔵菩薩',en:'Kokuzo Bosatsu (Akasagarbha Bodhisattva)'}, yomi:'こくうぞうぼさつ', kana:'タラーク', roma:'trāḥ',
@@ -674,9 +679,11 @@ function renderEto(){
 /* ---------- 舞台：手印と仏さまの姿（design.md 5.4） ----------
    流れ：待機 idle →（手印のある尊だけ）結ぶ mudra → 光 light → 現れる shown。全体 3.5 秒以内
    タイマーは stageTimers に集め、描き直し・画面移動・再生のたびに必ず全部止める。リスナーは足さない（クリックは document の委任で受ける） */
-const STAGE_MS = {frame:500, single:1500, toShow:800, done:2000}; // CSS の .5s／ink 1.2s（0.8＋1.2＝2.0）と合わせる
-// コマが 1 枚だけのときは、結び終えた形を single（1.5 秒）見せてから光へ。2 枚以上は frame × コマ数
-const mudraMs = n => n === 1 ? STAGE_MS.single : n * STAGE_MS.frame;
+const STAGE_MS = {frame:500, single:1500, hold:800, toShow:800, done:2000}; // CSS の .5s／ink 1.2s（0.8＋1.2＝2.0）と合わせる
+// 結ぶの長さ。コマが 1 枚：結び終えた形を single（1.5 秒）。
+// 絵のコマが 2 枚以上：0.5 秒ごとに切り替え、最後の完成の形だけ hold（0.8 秒）止めてから光へ（3 枚で 1.8 秒）。
+// 素材待ちの枠：frame × コマ数（3 枚で 1.5 秒）
+const mudraMs = (n, art) => n === 1 ? STAGE_MS.single : (art ? (n - 1) * STAGE_MS.frame + STAGE_MS.hold : n * STAGE_MS.frame);
 const STAGE_PLACEHOLDER_FRAMES = 3; // 手印の写真が届くまで、素材待ちの枠を何コマ見せるか
 let stageTimers = [];
 const stageClear = () => { stageTimers.forEach(clearTimeout); stageTimers = []; };
@@ -714,7 +721,7 @@ function stageSec(s, L){
   const altTxt = t(m ? 'altForm' : 'altImage');
   return `<section class="sec">
       <div class="sec-h"><h2>${m ? t('secForm') : t('imageLabel')}</h2>${altTxt ? `<span class="alt">${altTxt}</span>` : ''}</div>
-      <div class="stage" id="stage" data-state="idle" data-frames="${n}">
+      <div class="stage" id="stage" data-state="idle" data-frames="${n}" data-art="${frames.some(f => f && f.src) ? 1 : 0}">
         <div class="st-box">
           <div class="st-view${whole ? ' whole' : ''}"${whole ? ` style="--r:${im.ratio}"` : ''}>
             ${under}
@@ -755,7 +762,7 @@ function stagePlay(){
   st.dataset.busy = '1';
   if (n) st.dataset.state = 'mudra';
   stageBtn(st);
-  const lightAt = mudraMs(n);
+  const lightAt = mudraMs(n, st.dataset.art === '1');
   later(lightAt, () => { st.dataset.state = 'light'; });
   later(lightAt + STAGE_MS.toShow, () => { st.dataset.state = 'shown'; });
   later(lightAt + STAGE_MS.done, () => { st.dataset.busy = ''; stageBtn(st); stageAnnounce(); });
