@@ -141,7 +141,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
    位置（幅 375・高さ 756 の面で）：光 1 の中心は左上の角の外 (-38,-62) → 右下寄り (340,600)。光 2 はその逆 (413,818) → (35,156)。直径 450px */
 .lume{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .lume i{position:absolute;width:120%;aspect-ratio:1/1;border-radius:50%}
-.lume .l1{left:-70%;top:-38%;background:radial-gradient(closest-side,rgba(201,164,92,.30),rgba(201,164,92,.13) 55%,rgba(201,164,92,0));animation:lume1 16s ease-in-out infinite alternate}
+/* 光 1 の色は尊ごと（SONS[].lume → .encounter の --lume）。無ければ金。見た目の変化のための配色で、教義の色ではない（design.md 3.9） */
+.lume .l1{left:-70%;top:-38%;background:radial-gradient(closest-side,rgba(var(--lume,201,164,92),.30),rgba(var(--lume,201,164,92),.13) 55%,rgba(var(--lume,201,164,92),0));animation:lume1 16s ease-in-out infinite alternate}
 .lume .l2{right:-70%;bottom:-38%;background:radial-gradient(closest-side,rgba(244,239,229,.16),rgba(244,239,229,.07) 55%,rgba(244,239,229,0));animation:lume2 21s ease-in-out infinite alternate}
 .reveal .lume{animation:bg-in 2s .6s ease both}
 @keyframes lume1{to{transform:translate(84%,147%)}}
@@ -419,6 +420,7 @@ figcaption .tag{margin-top:6px}
   <div class="row"><button data-stg="idle">待機</button><button data-stg="mudra">結ぶ</button><button data-stg="light">光</button><button data-stg="shown">現れる</button></div>
   <p>背景の動き</p>
   <div class="row" id="rvBg"><button data-bgset="all">全体</button><button data-bgset="reveal">出会いの面だけ</button><button data-bgset="off">なし</button></div>
+  <p style="font-weight:400">出会いの面の光の色は尊ごとに少しずつ違う（千手が基準の金）</p>
   <p style="font-weight:400">千手＝手印あり（絵3コマ）・大日＝手印あり（コマ3枚は素材待ち）／阿弥陀＝仏様の写真あり／文殊・不動＝画像の候補あり（写真はまだ入れていない）／虚空蔵・普賢・勢至＝手印も画像もなし（光のあとに準備中の枠）／書は8尊とも先生の直筆／真言は8尊とも先生の紙の読み取り（下書き、監修前。STAGE='dev' の間は全尊で表示）</p>
 </div>
 
@@ -462,7 +464,7 @@ const SHO = {
 // 台帳の kanshu_jotai は全行「未」なので review はすべて draft、mantra.status はすべて pending
 const SONS = {
   senju:{eto:[0], name:{ja:'千手観音',en:'Senju Kannon (Thousand-Armed Kannon)'}, yomi:'せんじゅかんのん', kana:'キリーク', roma:'hrīḥ',
-    cps:[0x115AE,0x115BF,0x115A8,0x115B1,0x115BE], wish:{ja:'思いやり',en:'Compassion'},
+    cps:[0x115AE,0x115BF,0x115A8,0x115B1,0x115BE], wish:{ja:'思いやり',en:'Compassion'}, lume:'201,164,92',
     meaning:{ja:'観音菩薩が、あらゆる人を救うために千の手と千の目を得た姿とされる。千は数の多さより、救いの働きが限りないことを表す。',
              en:'A form of Kannon who vowed to save all beings and so gained a thousand hands and eyes. The number signifies the boundless reach of compassion and rescue.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
@@ -475,14 +477,14 @@ const SONS = {
       credit:{ja:'絵：手の写真をもとに AI で作成（仮）',en:'Illustration: AI-generated from a photo of real hands (draft)'}},
     image:null, shared:'amida', sho:SHO.senju},
   kokuzo:{eto:[1,2], name:{ja:'虚空蔵菩薩',en:'Kokuzo Bosatsu (Akasagarbha Bodhisattva)'}, yomi:'こくうぞうぼさつ', kana:'タラーク', roma:'trāḥ',
-    cps:[0x1159D,0x115BF,0x115A8,0x115AF,0x115BE], wish:{ja:'学びと記憶',en:'Learning, memory'},
+    cps:[0x1159D,0x115BF,0x115A8,0x115AF,0x115BE], wish:{ja:'学びと記憶',en:'Learning, memory'}, lume:'116,176,160',
     meaning:{ja:'虚空のように限りない智慧と福徳をそなえるとされる菩薩。右手に智慧の剣、左手に福徳の宝珠を持つ姿で表される。',
              en:'A bodhisattva said to hold boundless wisdom and merit, like the vastness of space. Usually shown with a sword of wisdom in the right hand and a wish-fulfilling jewel in the left.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン バザラ アラタンナウ ウン',en:'on bazara aratannau un'},
     mudra:null, image:null, sho:SHO.kokuzo},
   monju:{eto:[3], name:{ja:'文殊菩薩',en:'Monju Bosatsu (Manjushri Bodhisattva)'}, yomi:'もんじゅぼさつ', kana:'マン', roma:'maṃ',
-    cps:[0x115A6,0x115BD], wish:{ja:'智慧',en:'Wisdom'},
+    cps:[0x115A6,0x115BD], wish:{ja:'智慧',en:'Wisdom'}, lume:'167,152,196',
     meaning:{ja:'仏の智慧を象徴する菩薩。釈迦如来の左の脇侍で、獅子に乗り、剣や経巻を持つ姿で表される。',
              en:'A bodhisattva who embodies the wisdom of the Buddhas. Often shown riding a lion at the Buddha\'s left side, holding a sword and a sutra scroll.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
@@ -490,21 +492,21 @@ const SONS = {
     mudra:null,
     image:{src:null, alt:null, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}, sho:SHO.monju},
   fugen:{eto:[4,5], name:{ja:'普賢菩薩',en:'Fugen Bosatsu (Samantabhadra Bodhisattva)'}, yomi:'ふげんぼさつ', kana:'アン', roma:'aṃ',
-    cps:[0x11580,0x115BD], wish:{ja:'続ける力',en:'Perseverance'},
+    cps:[0x11580,0x115BD], wish:{ja:'続ける力',en:'Perseverance'}, lume:'160,172,104',
     meaning:{ja:'悟りの教えを実践する面を象徴する菩薩。釈迦如来の右の脇侍で、六牙の白象に乗る姿で表される。',
              en:'A bodhisattva who embodies the practice of the Buddha\'s teaching. Usually shown on a six-tusked white elephant, at the Buddha\'s right side opposite Manjushri.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン サンマヤ サトベン',en:'on sanmaya satoben'},
     mudra:null, image:null, sho:SHO.fugen},
   seishi:{eto:[6], name:{ja:'勢至菩薩',en:'Seishi Bosatsu (Mahasthamaprapta Bodhisattva)'}, yomi:'せいしぼさつ', kana:'サク', roma:'saḥ',
-    cps:[0x115AD,0x115BE], wish:{ja:'道を照らす光',en:'Guiding light'},
+    cps:[0x115AD,0x115BE], wish:{ja:'道を照らす光',en:'Guiding light'}, lume:'214,148,120',
     meaning:{ja:'智慧の光ですべてを照らし、人々を導くとされる菩薩。阿弥陀如来の脇侍で、慈悲を表す観音菩薩と並ぶ。',
              en:'A bodhisattva who illuminates all things with the light of wisdom. Attendant of Amida Buddha, paired with Kannon, who represents compassion.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
     mantra:{status:'pending',audio:'temp',ja:'オン サン ザン ザン サク ソワカ',en:'on san zan zan saku sowaka'},
     mudra:null, image:null, sho:SHO.seishi},
   dainichi:{eto:[7,8], name:{ja:'大日如来',en:'Dainichi Nyorai (Mahavairocana Buddha)'}, yomi:'だいにちにょらい', kana:'バン', roma:'vaṃ',
-    cps:[0x115AA,0x115BD], wish:{ja:'感謝とつながり',en:'Gratitude, connection'},
+    cps:[0x115AA,0x115BD], wish:{ja:'感謝とつながり',en:'Gratitude, connection'}, lume:'209,140,140',
     meaning:{ja:'密教で、宇宙の真理そのものを仏の姿にした根本の仏。ほかの仏や菩薩は、この仏から現れたとされる。',
              en:'The central Buddha of esoteric Buddhism, embodying the truth of the cosmos. Other Buddhas and bodhisattvas are said to emerge from Dainichi.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
@@ -512,7 +514,7 @@ const SONS = {
     mudra:{name:{ja:'智拳印',en:'Chiken-in'},note:{ja:'左の人差し指を右手で包む',en:'Right hand holds the raised left index finger'},review:'draft', frames:null},
     image:null, sho:SHO.dainichi},
   fudo:{eto:[9], name:{ja:'不動明王',en:'Fudo Myoo (Acala, the Immovable Wisdom King)'}, yomi:'ふどうみょうおう', kana:'カーン', roma:'hāṃ',
-    cps:[0x115AE,0x115AF,0x115BD], wish:{ja:'ゆるがぬ心',en:'Steadfast heart'},
+    cps:[0x115AE,0x115AF,0x115BD], wish:{ja:'ゆるがぬ心',en:'Steadfast heart'}, lume:'112,170,186',
     meaning:{ja:'大日如来の命を受け、怒りの姿で魔や煩悩を退ける明王。右手に剣、左手に縄を持ち、炎を背に岩の上に座る。',
              en:'A Wisdom King who, at Dainichi\'s command, takes a wrathful form to subdue demons and delusion. Holds a sword in the right hand and a rope in the left, seated before flames.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
@@ -520,7 +522,7 @@ const SONS = {
     mudra:null,
     image:{src:null, alt:null, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}, sho:SHO.fudo},
   amida:{eto:[10,11], name:{ja:'阿弥陀如来',en:'Amida Nyorai (Amitabha Buddha)'}, yomi:'あみだにょらい', kana:'キリーク', roma:'hrīḥ',
-    cps:[0x115AE,0x115BF,0x115A8,0x115B1,0x115BE], wish:{ja:'安らぎ',en:'Peace of mind'},
+    cps:[0x115AE,0x115BF,0x115A8,0x115B1,0x115BE], wish:{ja:'安らぎ',en:'Peace of mind'}, lume:'200,158,112',
     meaning:{ja:'西方の極楽浄土の教主とされる如来。名は「無限の光」「無限の寿命」を意味する語の音写で、生きとし生けるものを救うとされる。',
              en:'The Buddha of the Western Pure Land. The name transliterates words meaning infinite light and infinite life, and he is said to save all living beings.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
@@ -740,6 +742,8 @@ const MOTES_HTML = Array.from({length:14}, (_, i) => {
 
 // 背景の光のうつろい（design.md 3.9）。出会いの面の後ろに光を 2 つ
 const LUME_HTML = '<div class="lume" aria-hidden="true"><i class="l1"></i><i class="l2"></i></div>';
+// 光 1 の色（SONS[].lume = 'R,G,B'）を .encounter の --lume に渡す。形が違う・無いときは何も渡さず、CSS の金に落ちる
+const lumeVar = s => (s.lume && /^\d{1,3},\d{1,3},\d{1,3}$/.test(s.lume)) ? ` style="--lume:${s.lume}"` : '';
 
 function stageSec(s, L){
   const m = s.mudra, im = s.image;
@@ -856,7 +860,7 @@ function renderResult(id, year, animate){
   const alt = k => { const a = t(k); return a ? `<span class="alt">${a}</span>` : ''; };
 
   $('v-result').innerHTML = `
-  <div class="encounter ${animate ? 'reveal' : ''}">
+  <div class="encounter ${animate ? 'reveal' : ''}"${lumeVar(s)}>
     ${LUME_HTML}
     <p class="ctx">${ctx}</p>
     <p class="kicker">${t('yourChar')}</p>
