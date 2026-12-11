@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-bg="reveal">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -115,7 +115,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 /* 先生の書（SONS[].sho）。フォントの .glyph とは別のクラス。墨の面では書の透明度を型にして和紙色 #f4efe5 で塗る。
    大きさ：フォントの字（clamp(132px,44vw,210px)）と見た目の高さをそろえる。書は横に広いので正方形の箱で受ける */
 .sho-dark{background:#f4efe5;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
-.sho{width:clamp(150px,50vw,236px);aspect-ratio:1/1;margin:var(--s4) auto var(--s3);flex:none}
+.sho{width:var(--sho-w,clamp(150px,50vw,236px));aspect-ratio:1/1;margin:var(--s4) auto var(--s3);flex:none}
 .reveal .sho{animation:ink 1.6s cubic-bezier(.2,.6,.2,1) both}
 .sho-by{margin:var(--s3) 0 0;font-size:12px;letter-spacing:.04em;color:var(--on-dark-sub);display:flex;gap:var(--s2);align-items:center;justify-content:center;flex-wrap:wrap}
 .reveal .sho-by{animation:rise .8s .9s ease both}
@@ -124,6 +124,35 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 @keyframes ink{from{opacity:0;filter:blur(10px);transform:scale(.97)}to{opacity:1;filter:none;transform:none}}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.reveal *{animation:none!important}}
+
+/* ---------- 背景の動き（design.md 3.9）。字は動かさない。動かすのは transform・opacity だけ ----------
+   切り替え：html[data-bg] = reveal（初期値。月輪＋出会いの面の光）／all（加えて全体の後ろに淡い光）／off（なし）
+   重なり：.app と .encounter を isolation で囲み、背景の層は z-index:-1。地より上、文字・札・ボタンより下に必ず入る */
+.app{isolation:isolate}
+.encounter{--sho-w:clamp(150px,50vw,236px);--moon:calc(var(--sho-w) * 1.3);position:relative;isolation:isolate}
+/* 月輪：書の箱の直前に置く 0×0 の目印。レイアウトに場所を取らない。円は書の中心に合わせて絶対配置（上の余白 s4 ＋ 書の半分） */
+.moon{position:relative;z-index:-1;flex:none;width:0;height:0;pointer-events:none}
+.moon i{position:absolute;left:calc(var(--moon) / -2);top:calc(var(--s4) + var(--sho-w) / 2 - var(--moon) / 2);width:var(--moon);height:var(--moon);border-radius:50%;border:1px solid rgba(244,239,229,.2);background:rgba(244,239,229,.05);opacity:.8;-webkit-mask-image:linear-gradient(to bottom,transparent 6%,#000 24%,#000 72%,transparent 92%);mask-image:linear-gradient(to bottom,transparent 6%,#000 24%,#000 72%,transparent 92%);animation:moon-breathe 9s ease-in-out infinite}/* 上下を消す：円の線が上の見出しと下の読みを横切るため（design.md 3.9） */
+.reveal .moon{animation:bg-in 1s 1.6s ease both}/* 書のにじみ（ink 1.6s）が終わってから 1 秒で出る */
+@keyframes moon-breathe{0%,100%{transform:scale(.97);opacity:.55}50%{transform:scale(1.03);opacity:1}}
+@keyframes bg-in{from{opacity:0}to{opacity:1}}
+/* 光のうつろい：面の光を 2 つ、対角の逆向きに行き来させ、字のあたりで入れ替わる。ぼけは radial-gradient で作る（filter は使わない）
+   灯りの色は社長が選んだ見本の金 rgb(201,164,92)（舞台の光 .st-glow は #c8b08c のまま）。層は overflow:hidden で切り、ページの横はみ出しを出さない
+   位置（幅 375・高さ 756 の面で）：光 1 の中心は左上の角の外 (-38,-62) → 右下寄り (340,600)。光 2 はその逆 (413,818) → (35,156)。直径 450px */
+.lume{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.lume i{position:absolute;width:120%;aspect-ratio:1/1;border-radius:50%}
+.lume .l1{left:-70%;top:-38%;background:radial-gradient(closest-side,rgba(201,164,92,.30),rgba(201,164,92,.13) 55%,rgba(201,164,92,0));animation:lume1 16s ease-in-out infinite alternate}
+.lume .l2{right:-70%;bottom:-38%;background:radial-gradient(closest-side,rgba(244,239,229,.16),rgba(244,239,229,.07) 55%,rgba(244,239,229,0));animation:lume2 21s ease-in-out infinite alternate}
+.reveal .lume{animation:bg-in 2s .6s ease both}
+@keyframes lume1{to{transform:translate(84%,147%)}}
+@keyframes lume2{to{transform:translate(-84%,-147%)}}
+/* ページ全体の後ろ（data-bg="all" のときだけ）：和紙の面の上の方に、ごく淡い灯りの色を 1 つ。画面に固定 */
+.lume-page{position:fixed;top:0;bottom:0;left:0;right:0;z-index:-1;max-width:560px;margin:0 auto;overflow:hidden;pointer-events:none}
+.lume-page i{position:absolute;left:-50%;top:-30%;width:120%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(closest-side,rgba(200,176,140,.06),rgba(200,176,140,0));animation:lumeP 44s ease-in-out infinite alternate}
+@keyframes lumeP{to{transform:translate(45%,8%)}}
+html[data-bg="off"] .moon,html[data-bg="off"] .lume{display:none}
+html:not([data-bg="all"]) .lume-page{display:none}
+@media (prefers-reduced-motion:reduce){.moon,.moon i,.lume,.lume i,.lume-page i{animation:none!important}}/* 月輪は止めた円だけ（.moon i の素の不透明度 .8）。光は始めの位置に止めて置く */
 
 /* ---------- 4 知る・次へ ---------- */
 .know{padding:var(--s5) var(--s5) var(--s7)}
@@ -312,10 +341,13 @@ figcaption .tag{margin-top:6px}
 .rv p{margin:4px 0 6px;color:#5a5249;font-weight:600}
 .rv .row{display:flex;flex-wrap:wrap;gap:4px}
 .rv button{font-size:12px;padding:6px 8px;border:1px solid #d9d2c6;border-radius:4px;background:#faf8f4;min-height:32px}
+.rv button[aria-pressed="true"]{background:#5a5249;border-color:#5a5249;color:#fff}
 </style>
 </head>
 <body>
 <div class="app">
+<!-- 背景の光（ページ全体の後ろ。data-bg="all" のときだけ出る。design.md 3.9） -->
+<div class="lume-page" aria-hidden="true"><i></i></div>
 
 <header class="hdr">
   <div class="hdr-l">
@@ -385,6 +417,8 @@ figcaption .tag{margin-top:6px}
   <div class="row" id="rvSons"></div>
   <p>舞台（手印と仏さまの姿）の状態</p>
   <div class="row"><button data-stg="idle">待機</button><button data-stg="mudra">結ぶ</button><button data-stg="light">光</button><button data-stg="shown">現れる</button></div>
+  <p>背景の動き</p>
+  <div class="row" id="rvBg"><button data-bgset="all">全体</button><button data-bgset="reveal">出会いの面だけ</button><button data-bgset="off">なし</button></div>
   <p style="font-weight:400">千手＝手印あり（絵3コマ）・大日＝手印あり（コマ3枚は素材待ち）／阿弥陀＝仏様の写真あり／文殊・不動＝画像の候補あり（写真はまだ入れていない）／虚空蔵・普賢・勢至＝手印も画像もなし（光のあとに準備中の枠）／書は8尊とも先生の直筆／真言は8尊とも先生の紙の読み取り（下書き、監修前。STAGE='dev' の間は全尊で表示）</p>
 </div>
 
@@ -704,6 +738,9 @@ const MOTES_HTML = Array.from({length:14}, (_, i) => {
   return `<i style="--x:${x}px;--y:${y}px;--d:${(i % 5) * 90}ms;--z:${2 + (i % 3)}px"></i>`;
 }).join('');
 
+// 背景の光のうつろい（design.md 3.9）。出会いの面の後ろに光を 2 つ
+const LUME_HTML = '<div class="lume" aria-hidden="true"><i class="l1"></i><i class="l2"></i></div>';
+
 function stageSec(s, L){
   const m = s.mudra, im = s.image;
   const nm = L === 'en' ? enShort(s) : s.name.ja;
@@ -820,8 +857,10 @@ function renderResult(id, year, animate){
 
   $('v-result').innerHTML = `
   <div class="encounter ${animate ? 'reveal' : ''}">
+    ${LUME_HTML}
     <p class="ctx">${ctx}</p>
     <p class="kicker">${t('yourChar')}</p>
+    ${sho ? '<div class="moon" aria-hidden="true"><i></i></div>' : ''}
     ${sho ? `<div class="sho sho-dark" role="img" aria-label="${s.roma}" style="${shoMask(sho)}"></div>`
           : `<div class="glyph" lang="sa" role="img" aria-label="${s.roma}">${glyphOf(s)}</div>`}
     ${reading}
@@ -945,6 +984,7 @@ $('rvBtn').addEventListener('click', () => $('rv').classList.toggle('on'));
 $('rvSons').innerHTML = ORDER.map(id => `<button data-rvs="${id}">${SONS[id].name.ja}</button>`).join('');
 $('rv').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.bgset){ setBg(b.dataset.bgset); return; }
   if (b.dataset.stg){ const st = $('stage'); if (st && $('v-result').classList.contains('on')){ st.scrollIntoView({block:'center'}); window.__stage(b.dataset.stg); } return; }
   if (b.dataset.rvs) go(`#/bonji/${b.dataset.rvs}`);
   const r = b.dataset.rv;
@@ -952,6 +992,15 @@ $('rv').addEventListener('click', e => {
   else if (r === 'r4'){ go(`#/bonji/${lastResult}`); setTimeout(() => $('know').scrollIntoView(), 30); }
   else if (r) go(r);
 });
+
+// 背景の動きの切り替え（html[data-bg]）。html の属性なので、言語切り替えや画面移動で描き直しても消えない
+function setBg(v){
+  if (!['all','reveal','off'].includes(v)) return;
+  document.documentElement.dataset.bg = v;
+  document.querySelectorAll('#rvBg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.bgset === v ? 'true' : 'false'));
+}
+window.__bg = setBg; // 確認用：__bg('all' | 'reveal' | 'off')。本番では消す
+setBg(document.documentElement.dataset.bg || 'reveal');
 
 applyStatic(); route();
 </script>
