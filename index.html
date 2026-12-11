@@ -385,13 +385,13 @@ figcaption .tag{margin-top:6px}
   <div class="row" id="rvSons"></div>
   <p>舞台（手印と仏さまの姿）の状態</p>
   <div class="row"><button data-stg="idle">待機</button><button data-stg="mudra">結ぶ</button><button data-stg="light">光</button><button data-stg="shown">現れる</button></div>
-  <p style="font-weight:400">千手・大日＝手印あり（コマ3枚は素材待ち）／文殊・不動・阿弥陀＝仏様の画像の候補あり（写真はまだ入れていない）／虚空蔵・普賢・勢至＝手印も画像もなし（光のあとに準備中の枠）／真言は8尊とも台帳で監修前（STAGE='dev' の間は全尊で下書きを表示）</p>
+  <p style="font-weight:400">千手＝手印あり（絵3コマ）・大日＝手印あり（コマ3枚は素材待ち）／阿弥陀＝仏様の写真あり／文殊・不動＝画像の候補あり（写真はまだ入れていない）／虚空蔵・普賢・勢至＝手印も画像もなし（光のあとに準備中の枠）／書は8尊とも先生の直筆／真言は8尊とも先生の紙の読み取り（下書き、監修前。STAGE='dev' の間は全尊で表示）</p>
 </div>
 
 <script>
 /* =========================================================
    データ（1か所にまとめる。台帳＝Google スプレッドシートから生成して差し替える）
-   意味・願い・真言は台帳の下書き（2026-11-21、全行監修前）。監修の状態は review に持つ
+   意味・願いは台帳の下書き（2026-11-21）。真言は 2026-12-11 に先生の紙の読み取りに合わせた（全行監修前）。監修の状態は review に持つ
    ========================================================= */
 const STAGE = 'dev'; // 'dev'：全尊で下書き真言を出す／'monitor'：確認済みだけ／'public'：承認済みの行だけ
 
@@ -404,19 +404,27 @@ const ETO = [ // (西暦-4) % 12
 
 const ORDER = ['senju','kokuzo','monju','fugen','seishi','dainichi','fudo','amida'];
 
-// 先生の書（design.md 5.5・7章）。SONS[].sho があれば書、無ければフォント。字が同じ尊は同じ書を共有する
+// 先生の書（design.md 5.5・7章）。SONS[].sho があれば書、無ければフォント。尊ごとに 1 枚。千手観音と阿弥陀如来は同じキリークだが、先生が形を書き分けているので別の画像
 //   src：背景が透明な墨色の字（webp/png）。和紙の上ではそのまま、墨の上では透明度を型（mask）にして和紙色で塗る
 //        → 濃淡を残した版に差し替えるときは、このファイルを置き換えるだけで濃淡も墨の面に出る
 //   mask：字の形だけの白黒（白＝字）。今は使っていない（透明度の型で足りるため）。予備として持つ
 //   credit：作者の表示。名前の出し方は先生に確認中なので「表記は仮」の札を付ける（temp:true）
 //   公開版では名前を出さない（2026-11-29 社長決定）
+const SHO_BY = {ja:'書：先生の直筆', en:'Calligraphy: hand-brushed by our teacher'};
 const SHO = {
-  kiriku:{src:'sozai/sho-kiriku/kiriku-ink.webp', mask:'sozai/sho-kiriku/kiriku-mask.png',
-          credit:{ja:'書：先生の直筆', en:'Calligraphy: hand-brushed by our teacher'}, temp:true}
+  senju:   {src:'sozai/sho-8/senju-ink.webp',    mask:'sozai/sho-8/senju-mask.png',    credit:SHO_BY, temp:true},
+  kokuzo:  {src:'sozai/sho-8/kokuzo-ink.webp',   mask:'sozai/sho-8/kokuzo-mask.png',   credit:SHO_BY, temp:true},
+  monju:   {src:'sozai/sho-8/monju-ink.webp',    mask:'sozai/sho-8/monju-mask.png',    credit:SHO_BY, temp:true},
+  fugen:   {src:'sozai/sho-8/fugen-ink.webp',    mask:'sozai/sho-8/fugen-mask.png',    credit:SHO_BY, temp:true},
+  seishi:  {src:'sozai/sho-8/seishi-ink.webp',   mask:'sozai/sho-8/seishi-mask.png',   credit:SHO_BY, temp:true},
+  dainichi:{src:'sozai/sho-8/dainichi-ink.webp', mask:'sozai/sho-8/dainichi-mask.png', credit:SHO_BY, temp:true},
+  fudo:    {src:'sozai/sho-8/fudo-ink.webp',     mask:'sozai/sho-8/fudo-mask.png',     credit:SHO_BY, temp:true},
+  amida:   {src:'sozai/sho-8/amida-ink.webp',    mask:'sozai/sho-8/amida-mask.png',    credit:SHO_BY, temp:true}
 };
 
-// name / yomi / kana / roma / cps / wish / meaning / mantra.ja・en は台帳 research/2026-11-21-daicho-shitagaki.csv の文字列そのまま
-// （son_ja・son_en・son_yomi・shuji_kana・shuji_roma・codepoints・negai_*・imi_*・shingon_kana・shingon_roma）。
+// name / yomi / kana / roma / cps / wish / meaning は台帳 research/2026-11-21-daicho-shitagaki.csv の文字列そのまま
+// （son_ja・son_en・son_yomi・shuji_kana・shuji_roma・codepoints・negai_*・imi_*）。
+// mantra.ja・en は 2026-12-11 に先生の紙の読み取り（sozai/sho-8/yomitori.md）に合わせた。台帳の shingon_* とは違う。
 // 台帳の kanshu_jotai は全行「未」なので review はすべて draft、mantra.status はすべて pending
 const SONS = {
   senju:{eto:[0], name:{ja:'千手観音',en:'Senju Kannon (Thousand-Armed Kannon)'}, yomi:'せんじゅかんのん', kana:'キリーク', roma:'hrīḥ',
@@ -424,67 +432,67 @@ const SONS = {
     meaning:{ja:'観音菩薩が、あらゆる人を救うために千の手と千の目を得た姿とされる。千は数の多さより、救いの働きが限りないことを表す。',
              en:'A form of Kannon who vowed to save all beings and so gained a thousand hands and eyes. The number signifies the boundless reach of compassion and rescue.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
-    mantra:{status:'pending',audio:'temp',ja:'オン バザラ タラマ キリク',en:'on bazara tarama kiriku'},
+    mantra:{status:'pending',audio:'temp',ja:'オン バザラ ダラマ キリク',en:'on bazara darama kiriku'},
     // 手印は資料と動画に合わせて千手八葉印へ（下書き。監修者の確認待ち）
     mudra:{name:{ja:'千手八葉印',en:'Senju hachiyō-in'},note:{ja:'親指を並べ、人差し指を曲げ、ほかの指を開く',en:'Thumbs side by side, index fingers bent, the other fingers open'},review:'draft',
       frames:[{src:'sozai/te-senju/te-senju-anime-1-hiraku.webp', alt:{ja:'両手を開き、小指を合わせた絵',en:'Illustration: both hands open, little fingers touching'}},
               {src:'sozai/te-senju/te-senju-anime-2-awaseru.webp', alt:{ja:'親指をそろえ、指を立てた絵',en:'Illustration: thumbs together, fingers raised'}},
               {src:'sozai/te-senju/te-senju-hachiyo-anime-v1.webp', alt:{ja:'千手八葉印を結んだ両手の絵',en:'Illustration of two hands forming the Senju hachiyō-in mudra'}}],
       credit:{ja:'絵：手の写真をもとに AI で作成（仮）',en:'Illustration: AI-generated from a photo of real hands (draft)'}},
-    image:null, shared:'amida', sho:SHO.kiriku},
+    image:null, shared:'amida', sho:SHO.senju},
   kokuzo:{eto:[1,2], name:{ja:'虚空蔵菩薩',en:'Kokuzo Bosatsu (Akasagarbha Bodhisattva)'}, yomi:'こくうぞうぼさつ', kana:'タラーク', roma:'trāḥ',
     cps:[0x1159D,0x115BF,0x115A8,0x115AF,0x115BE], wish:{ja:'学びと記憶',en:'Learning, memory'},
     meaning:{ja:'虚空のように限りない智慧と福徳をそなえるとされる菩薩。右手に智慧の剣、左手に福徳の宝珠を持つ姿で表される。',
              en:'A bodhisattva said to hold boundless wisdom and merit, like the vastness of space. Usually shown with a sword of wisdom in the right hand and a wish-fulfilling jewel in the left.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
-    mantra:{status:'pending',audio:'temp',ja:'ノウボウ アキャシャ キャラバヤ オン アリキャ マリボリ ソワカ',en:'noubou akyasha kyarabaya on arikya maribori sowaka'},
-    mudra:null, image:null},
+    mantra:{status:'pending',audio:'temp',ja:'オン バザラ アラタンナウ ウン',en:'on bazara aratannau un'},
+    mudra:null, image:null, sho:SHO.kokuzo},
   monju:{eto:[3], name:{ja:'文殊菩薩',en:'Monju Bosatsu (Manjushri Bodhisattva)'}, yomi:'もんじゅぼさつ', kana:'マン', roma:'maṃ',
     cps:[0x115A6,0x115BD], wish:{ja:'智慧',en:'Wisdom'},
     meaning:{ja:'仏の智慧を象徴する菩薩。釈迦如来の左の脇侍で、獅子に乗り、剣や経巻を持つ姿で表される。',
              en:'A bodhisattva who embodies the wisdom of the Buddhas. Often shown riding a lion at the Buddha\'s left side, holding a sword and a sutra scroll.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
-    mantra:{status:'pending',audio:'temp',ja:'オン アハラシャノウ',en:'on ahara shanou'},
+    mantra:{status:'pending',audio:'temp',ja:'オン ア ラ ハ シャ ナウ',en:'on a ra ha sha nau'},
     mudra:null,
-    image:{src:null, alt:null, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}},
+    image:{src:null, alt:null, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}, sho:SHO.monju},
   fugen:{eto:[4,5], name:{ja:'普賢菩薩',en:'Fugen Bosatsu (Samantabhadra Bodhisattva)'}, yomi:'ふげんぼさつ', kana:'アン', roma:'aṃ',
     cps:[0x11580,0x115BD], wish:{ja:'続ける力',en:'Perseverance'},
     meaning:{ja:'悟りの教えを実践する面を象徴する菩薩。釈迦如来の右の脇侍で、六牙の白象に乗る姿で表される。',
              en:'A bodhisattva who embodies the practice of the Buddha\'s teaching. Usually shown on a six-tusked white elephant, at the Buddha\'s right side opposite Manjushri.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
-    mantra:{status:'pending',audio:'temp',ja:'オン サンマヤ サトバン',en:'on sanmaya satoban'},
-    mudra:null, image:null},
+    mantra:{status:'pending',audio:'temp',ja:'オン サンマヤ サトベン',en:'on sanmaya satoben'},
+    mudra:null, image:null, sho:SHO.fugen},
   seishi:{eto:[6], name:{ja:'勢至菩薩',en:'Seishi Bosatsu (Mahasthamaprapta Bodhisattva)'}, yomi:'せいしぼさつ', kana:'サク', roma:'saḥ',
     cps:[0x115AD,0x115BE], wish:{ja:'道を照らす光',en:'Guiding light'},
     meaning:{ja:'智慧の光ですべてを照らし、人々を導くとされる菩薩。阿弥陀如来の脇侍で、慈悲を表す観音菩薩と並ぶ。',
              en:'A bodhisattva who illuminates all things with the light of wisdom. Attendant of Amida Buddha, paired with Kannon, who represents compassion.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
-    mantra:{status:'pending',audio:'temp',ja:'オン サンザンサク ソワカ',en:'on sanzan saku sowaka'},
-    mudra:null, image:null},
+    mantra:{status:'pending',audio:'temp',ja:'オン サン ザン ザン サク ソワカ',en:'on san zan zan saku sowaka'},
+    mudra:null, image:null, sho:SHO.seishi},
   dainichi:{eto:[7,8], name:{ja:'大日如来',en:'Dainichi Nyorai (Mahavairocana Buddha)'}, yomi:'だいにちにょらい', kana:'バン', roma:'vaṃ',
     cps:[0x115AA,0x115BD], wish:{ja:'感謝とつながり',en:'Gratitude, connection'},
     meaning:{ja:'密教で、宇宙の真理そのものを仏の姿にした根本の仏。ほかの仏や菩薩は、この仏から現れたとされる。',
              en:'The central Buddha of esoteric Buddhism, embodying the truth of the cosmos. Other Buddhas and bodhisattvas are said to emerge from Dainichi.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
-    mantra:{status:'pending',audio:'temp',ja:'オン アビラウンケン バザラダトバン',en:'on abiraunken bazaradatoban'},
+    mantra:{status:'pending',audio:'temp',ja:'オン バザラ ダト バン',en:'on bazara dato ban'},
     mudra:{name:{ja:'智拳印',en:'Chiken-in'},note:{ja:'左の人差し指を右手で包む',en:'Right hand holds the raised left index finger'},review:'draft', frames:null},
-    image:null},
+    image:null, sho:SHO.dainichi},
   fudo:{eto:[9], name:{ja:'不動明王',en:'Fudo Myoo (Acala, the Immovable Wisdom King)'}, yomi:'ふどうみょうおう', kana:'カーン', roma:'hāṃ',
     cps:[0x115AE,0x115AF,0x115BD], wish:{ja:'ゆるがぬ心',en:'Steadfast heart'},
     meaning:{ja:'大日如来の命を受け、怒りの姿で魔や煩悩を退ける明王。右手に剣、左手に縄を持ち、炎を背に岩の上に座る。',
              en:'A Wisdom King who, at Dainichi\'s command, takes a wrathful form to subdue demons and delusion. Holds a sword in the right hand and a rope in the left, seated before flames.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
-    mantra:{status:'pending',audio:'temp',ja:'ノウマク サンマンダ バザラダンカン',en:'noumaku sanmanda bazaradankan'},
+    mantra:{status:'pending',audio:'temp',ja:'ナウマク サンマンダ バザラダン カン',en:'naumaku sanmanda bazaradan kan'},
     mudra:null,
-    image:{src:null, alt:null, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}},
+    image:{src:null, alt:null, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft'}, sho:SHO.fudo},
   amida:{eto:[10,11], name:{ja:'阿弥陀如来',en:'Amida Nyorai (Amitabha Buddha)'}, yomi:'あみだにょらい', kana:'キリーク', roma:'hrīḥ',
     cps:[0x115AE,0x115BF,0x115A8,0x115B1,0x115BE], wish:{ja:'安らぎ',en:'Peace of mind'},
     meaning:{ja:'西方の極楽浄土の教主とされる如来。名は「無限の光」「無限の寿命」を意味する語の音写で、生きとし生けるものを救うとされる。',
              en:'The Buddha of the Western Pure Land. The name transliterates words meaning infinite light and infinite life, and he is said to save all living beings.'},
     review:{seed:'draft',meaning:'draft',mantra:'draft'},
-    mantra:{status:'pending',audio:'temp',ja:'オン アミリタ テイセイカラウン',en:'on amirita teisei karaun'},
+    mantra:{status:'pending',audio:'temp',ja:'オン アミリタ ティゼイ カラ ウン',en:'on amirita tizei kara un'},
     mudra:null,
-    image:{src:'sozai/cma-1960.197/1960.197_web.jpg', alt:{ja:'阿弥陀如来立像（1269年、クリーブランド美術館蔵）',en:'Standing Amida Nyorai, 1269, Cleveland Museum of Art'}, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft', ratio:'553/900'}, shared:'senju', sho:SHO.kiriku}
+    image:{src:'sozai/cma-1960.197/1960.197_web.jpg', alt:{ja:'阿弥陀如来立像（1269年、クリーブランド美術館蔵）',en:'Standing Amida Nyorai, 1269, Cleveland Museum of Art'}, credit:'Cleveland Museum of Art, CC0（仮の候補）',review:'draft', ratio:'553/900'}, shared:'senju', sho:SHO.amida}
 };
 // 舞台の素材の形（design.md 5.4）。今は src を入れていない（画像の取得は社長の承認が要る）
 //   mudra.frames：null（素材待ちの枠を 3 コマ）または [{src:'img/mudra/dainichi-1.webp', alt:{ja:'…',en:'…'}}, …]（1〜3 枚、3:4 縦。1 枚なら結び終えた形を 1.5 秒見せる）。絵の出どころは mudra.credit:{ja,en}（コマに src があるときだけ待機の説明に出す）
@@ -518,7 +526,7 @@ const T = {
     secMeaning:'意味', secMantra:'真言', secForm:'手印と仏さまの姿', secStroke:'書き順', secNext:'書いてみる', secKeep:'持ち帰る',
     altMeaning:'', altMantra:'', altForm:'', altStroke:'', altNext:'', altKeep:'',
     sharedMark:'一字・二尊', sharedTitle:'同じ一字が、二つの仏を表す',
-    sharedText:(me,o)=>`この字キリーク（hrīḥ）は、${me.name.ja}と${o.name.ja}（${T.ja.etoLabel(o).replace('の守り本尊','')}）の両方を表します。梵字では、一つの字が複数の仏さまを表すことがあります。`,
+    sharedText:(me,o)=>`この字キリーク（hrīḥ）は、${me.name.ja}と${o.name.ja}（${T.ja.etoLabel(o).replace('の守り本尊','')}）の両方を表します。梵字では、一つの字が複数の仏さまを表すことがあります。先生は、仏さまごとに字の形を書き分けています。`,
     sharedBtn:o=>`${o.name.ja}を見る`,
     mantraPending:'真言は館内でご案内します。', mantraPendingSub:'結の間でスタッフにお声がけください。',
     listen:'真言を聞く', tempAudio:'仮の音声', tempAudioNote:'正式な読誦の録音に差し替える予定です。',
@@ -571,7 +579,7 @@ const T = {
     secMeaning:'Meaning', secMantra:'Mantra', secForm:'Mudra and image', secStroke:'Stroke order', secNext:'Write it yourself', secKeep:'Keep it',
     altMeaning:'意味', altMantra:'真言 shingon', altForm:'手印・尊像', altStroke:'書き順', altNext:'', altKeep:'',
     sharedMark:'One character, two Buddhas', sharedTitle:'One character, two Buddhas',
-    sharedText:(me,o)=>`This character, hrīḥ, stands for both ${enShort(me)} and ${enShort(o)} (${T.en.etoLabel(o).replace('Guardian of the ','')}). In bonji, a single character can stand for more than one Buddha.`,
+    sharedText:(me,o)=>`This character, hrīḥ, stands for both ${enShort(me)} and ${enShort(o)} (${T.en.etoLabel(o).replace('Guardian of the ','')}). In bonji, a single character can stand for more than one Buddha. Our teacher brushes it in a different form for each.`,
     sharedBtn:o=>`See ${enShort(o)}`,
     mantraPending:'The mantra is shared in person at the inn.', mantraPendingSub:'Please ask our staff in Yui-no-ma.',
     listen:'Listen', tempAudio:'Temporary audio', tempAudioNote:'A recording by a practitioner will replace this.',
